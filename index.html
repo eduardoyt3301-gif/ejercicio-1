@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BusCerca - Monitoreo y Gestión de Transporte</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-icon">🚌</span>
+            <h1>Bus<span>Cerca</span></h1>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+        <nav class="nav-links" id="navLinks">
+            <button class="nav-btn active" data-target="monitoreo">Monitoreo de Buses</button>
+            <button class="nav-btn" data-target="frecuencias">Frecuencias y Retrasos</button>
+            <button class="nav-btn" data-target="avisos">Aviso de Pasajero</button>
+            <button class="nav-btn" data-target="incidencias">Incidencias</button>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- PRIMER NIVEL 1: MONITOREO DE BUSES -->
+        <section id="monitoreo" class="seccion active">
+            <div class="seccion-header">
+                <h2>Monitoreo de Buses</h2>
+                <span class="badge-live">● En vivo</span>
+            </div>
+
+            <div class="grid-monitoreo">
+                <!-- SEGUNDO NIVEL: MAPA EN TIEMPO REAL -->
+                <div class="card mapa-card">
+                    <h3>Mapa de Buses en Tiempo Real</h3>
+                    <div class="mapa-simulado" id="mapaSimulado">
+                        <div class="ruta-linea"></div>
+                        <div class="paradero" style="left: 15%;">Paradero Norte</div>
+                        <div class="paradero" style="left: 50%;">Estación Central</div>
+                        <div class="paradero" style="left: 85%;">Terminal Sur</div>
+                        <!-- Los marcadores de buses se renderizan con JS -->
+                    </div>
+                    <div class="mapa-controles">
+                        <button id="btnSimularMovimiento" class="btn-secundario">Actualizar Ubicación GPS</button>
+                    </div>
+                </div>
+
+                <!-- TERCER NIVEL: ESTADO DE CADA BUS -->
+                <div class="card estado-buses-card">
+                    <h3>Estado de Unidades</h3>
+                    <div class="filtros-bus">
+                        <select id="filtroEstadoBus">
+                            <option value="todos">Todos los estados</option>
+                            <option value="cerca">Cerca del paradero</option>
+                            <option value="en-ruta">En ruta</option>
+                            <option value="retrasado">Con retraso</option>
+                        </select>
+                    </div>
+                    <div class="lista-buses" id="listaBuses">
+                        <!-- Tarjetas de estado generadas por JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRIMER NIVEL 2: FRECUENCIAS Y RETRASOS -->
+        <section id="frecuencias" class="seccion">
+            <div class="seccion-header">
+                <h2>Frecuencias y Retrasos</h2>
+            </div>
+
+            <!-- SEGUNDO NIVEL: ALERTAS DE RETRASO POR PARTE DEL BUS -->
+            <div class="card">
+                <h3>Alertas de Retraso Reportadas por Unidades</h3>
+                <div class="tabla-responsive">
+                    <table class="tabla-datos">
+                        <thead>
+                            <tr>
+                                <th>Unidad / Ruta</th>
+                                <th>Frecuencia Programada</th>
+                                <th>Tiempo de Retraso</th>
+                                <th>Motivo Reportado por el Bus</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaRetrasosBody">
+                            <!-- Filas generadas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRIMER NIVEL 3: AVISO DE PASAJERO -->
+        <section id="avisos" class="seccion">
+            <div class="seccion-header">
+                <h2>Aviso de Pasajero</h2>
+            </div>
+
+            <div class="grid-dos-columnas">
+                <!-- SEGUNDO NIVEL: CREAR AVISO DE PASAJERO -->
+                <div class="card">
+                    <h3>Crear Aviso de Pasajero</h3>
+                    <form id="formAvisoPasajero" class="formulario">
+                        <div class="form-group">
+                            <label for="busAviso">Unidad / Línea afectada</label>
+                            <select id="busAviso" required>
+                                <option value="">Selecciona una unidad...</option>
+                                <option value="Bus 101 - Línea Azul">Bus 101 - Línea Azul</option>
+                                <option value="Bus 204 - Expreso Sur">Bus 204 - Expreso Sur</option>
+                                <option value="Bus 309 - Ruta Centro">Bus 309 - Ruta Centro</option>
+                                <option value="Bus 412 - Troncal Norte">Bus 412 - Troncal Norte</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tipoAviso">Tipo de Aviso</label>
+                            <select id="tipoAviso" required>
+                                <option value="Demora">Demora</option>
+                                <option value="Tomará otra ruta">Tomará otra ruta</option>
+                                <option value="Cambio de ruta">Cambio de ruta</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="detalleAviso">Detalle adicional para el pasajero</label>
+                            <textarea id="detalleAviso" rows="3" placeholder="Ej: Desvío temporal por obras en Av. Principal..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primario">Publicar Aviso</button>
+                    </form>
+                </div>
+
+                <!-- VISTA PREVIA DE AVISOS PUBLICADOS -->
+                <div class="card">
+                    <h3>Avisos Activos en Pantalla</h3>
+                    <div id="contenedorAvisos" class="lista-tarjetas">
+                        <!-- Avisos publicados se muestran aquí -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRIMER NIVEL 4: INCIDENCIAS -->
+        <section id="incidencias" class="seccion">
+            <div class="seccion-header">
+                <h2>Gestión de Incidencias</h2>
+            </div>
+
+            <div class="grid-dos-columnas">
+                <!-- FORMULARIO DE REPORTE A PASAJEROS Y CONDUCTORES -->
+                <div class="card">
+                    <h3>Nuevo Reporte de Incidencia</h3>
+                    <form id="formIncidencia" class="formulario">
+                        <div class="form-group">
+                            <label for="dirigidoIncidencia">Dirigido a:</label>
+                            <select id="dirigidoIncidencia" required>
+                                <option value="Pasajeros y Conductores">Ambos (Pasajeros y Conductores)</option>
+                                <option value="Pasajeros">Solo Pasajeros</option>
+                                <option value="Conductores">Solo Conductores</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="unidadIncidencia">Unidad / Ruta</label>
+                            <input type="text" id="unidadIncidencia" placeholder="Ej: Bus 204 o Todas las rutas" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gravedadIncidencia">Nivel de Prioridad</label>
+                            <select id="gravedadIncidencia" required>
+                                <option value="Baja">Informativa (Baja)</option>
+                                <option value="Media">Precaución (Media)</option>
+                                <option value="Alta">Urgente (Alta)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descripcionIncidencia">Descripción de la incidencia</label>
+                            <textarea id="descripcionIncidencia" rows="3" placeholder="Describe el incidente ocurrido..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primario">Registrar y Notificar Incidencia</button>
+                    </form>
+                </div>
+
+                <!-- HISTORIAL DE INCIDENCIAS -->
+                <div class="card">
+                    <h3>Reportes Recientes</h3>
+                    <div id="contenedorIncidencias" class="lista-tarjetas">
+                        <!-- Incidencias generadas por JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
